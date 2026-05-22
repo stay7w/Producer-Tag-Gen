@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAG IT — AI Producer Intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E63A2E;
+    --red-dim: #7a1a13;
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --text: #f0ede8;
+    --muted: #555;
+    --border: #222;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    position: relative;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.5;
+  }
+
+  /* Scan line */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -100%;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: linear-gradient(transparent, rgba(230,58,46,0.03), transparent);
+    animation: scan 8s linear infinite;
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  @keyframes scan {
+    0% { top: -200px; }
+    100% { top: 100vh; }
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 3rem;
+  }
+
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .header h1 span {
+    color: var(--red);
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 12px;
+  }
+
+  /* Input section */
+  .input-section {
+    margin-bottom: 2rem;
+  }
+
+  .input-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 1rem 1.25rem;
+    resize: none;
+    height: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--red-dim);
+  }
+
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  /* Controls row */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .control-group label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  select, input[type=range] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 8px 10px;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+  }
+
+  select:focus { border-color: var(--red-dim); }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .range-row input[type=range] {
+    flex: 1;
+    padding: 0;
+    border: none;
+    background: transparent;
+    accent-color: var(--red);
+    height: 20px;
+  }
+
+  .range-val {
+    font-size: 11px;
+    color: var(--red);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  /* Play button */
+  .play-btn {
+    width: 100%;
+    background: var(--red);
+    border: none;
+    border-radius: 2px;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.1em;
+    padding: 18px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .play-btn:hover { background: #c0301f; }
+  .play-btn:active { transform: scale(0.99); }
+  .play-btn.loading { background: var(--red-dim); cursor: wait; }
+  .play-btn.speaking { background: #1a1a1a; border: 1px solid var(--red); color: var(--red); }
+
+  .btn-icon {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  /* Visualizer */
+  .viz-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px;
+    margin-bottom: 1.5rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .viz-idle {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  canvas#viz {
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+
+  /* Status bar */
+  .status {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-align: center;
+    min-height: 16px;
+  }
+
+  .status.active { color: var(--red); }
+  .status.done { color: #3a9e5f; }
+  .status.error { color: #e65c3a; }
+
+  /* Bottom rule */
+  .footer-line {
+    margin-top: 3rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Pulse animation on speaking button */
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230,58,46,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(230,58,46,0); }
+  }
+
+  .play-btn.speaking {
+    animation: pulse-border 1.4s ease-in-out infinite;
+  }
+
+  .bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 36px;
+  }
+
+  .bar {
+    width: 3px;
+    background: var(--red);
+    border-radius: 2px;
+    animation: barAnim 0.8s ease-in-out infinite alternate;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .bars.active .bar { opacity: 1; }
+
+  .bar:nth-child(1) { animation-delay: 0s; }
+  .bar:nth-child(2) { animation-delay: 0.1s; }
+  .bar:nth-child(3) { animation-delay: 0.2s; }
+  .bar:nth-child(4) { animation-delay: 0.05s; }
+  .bar:nth-child(5) { animation-delay: 0.15s; }
+  .bar:nth-child(6) { animation-delay: 0.25s; }
+  .bar:nth-child(7) { animation-delay: 0.08s; }
+  .bar:nth-child(8) { animation-delay: 0.18s; }
+  .bar:nth-child(9) { animation-delay: 0.3s; }
+  .bar:nth-child(10) { animation-delay: 0.12s; }
+  .bar:nth-child(11) { animation-delay: 0.22s; }
+  .bar:nth-child(12) { animation-delay: 0.04s; }
+
+  @keyframes barAnim {
+    from { height: 4px; }
+    to { height: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-eyebrow">AI Voice Generator</div>
+    <h1>TAG<span>IT</span></h1>
+    <p class="header-sub">Type your producer tag — let AI say it</p>
+  </div>
+
+  <div class="input-section">
+    <label class="input-label">Your tag / intro line</label>
+    <textarea id="tagText" placeholder="e.g. &quot;This the one right here. Don't touch that dial.&quot;">"If you know, you know."</textarea>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Voice</label>
+      <select id="voiceSelect"></select>
+    </div>
+    <div class="control-group">
+      <label>Speed</label>
+      <div class="range-row">
+        <input type="range" id="speedRange" min="0.5" max="1.5" step="0.05" value="0.85">
+        <span class="range-val" id="speedVal">0.85x</span>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Pitch</label>
+      <div class="range-row">
+        <input type="range" id="pitchRange" min="0.5" max="2" step="0.05" value="0.9">
+        <span class="range-val" id="pitchVal">0.9</span>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Volume</label>
+      <div class="range-row">
+        <input type="range" id="volRange" min="0.1" max="1" step="0.05" value="1">
+        <span class="range-val" id="volVal">1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-wrap" id="vizWrap">
+    <div class="bars" id="bars">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    </div>
+    <span class="viz-idle" id="vizIdle">— ready —</span>
+  </div>
+
+  <button class="play-btn" id="playBtn" onclick="speakTag()">
+    <svg class="btn-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    SPEAK THE TAG
+  </button>
+
+  <div class="status" id="status">Web Speech API — no data leaves your device</div>
+
+  <div class="footer-line">
+    <span>TAG IT v1.0</span>
+    <span id="voiceEngine">—</span>
+    <span>Browser TTS</span>
+  </div>
+</div>
+
+<script>
+  const synth = window.speechSynthesis;
+  let voices = [];
+  let isSpeaking = false;
+  let currentUtter = null;
+
+  function loadVoices() {
+    voices = synth.getVoices();
+    const sel = document.getElementById('voiceSelect');
+    sel.innerHTML = '';
+
+    const preferred = ['Google US English', 'Microsoft Guy', 'Alex', 'Daniel', 'Samantha', 'Karen', 'Moira', 'Microsoft David'];
+    const sorted = [...voices].sort((a, b) => {
+      const ai = preferred.findIndex(p => a.name.includes(p.split(' ')[1] || p));
+      const bi = preferred.findIndex(p => b.name.includes(p.split(' ')[1] || p));
+      if (ai !== -1 && bi === -1) return -1;
+      if (bi !== -1 && ai === -1) return 1;
+      return 0;
+    });
+
+    sorted.forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = v.name + (v.default ? ' ★' : '');
+      opt.dataset.idx = voices.indexOf(v);
+      sel.appendChild(opt);
+    });
+
+    document.getElementById('voiceEngine').textContent = voices.length + ' voices loaded';
+  }
+
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  setTimeout(loadVoices, 300);
+
+  // Range displays
+  document.getElementById('speedRange').oninput = e => {
+    document.getElementById('speedVal').textContent = parseFloat(e.target.value).toFixed(2) + 'x';
+  };
+  document.getElementById('pitchRange').oninput = e => {
+    document.getElementById('pitchVal').textContent = parseFloat(e.target.value).toFixed(2);
+  };
+  document.getElementById('volRange').oninput = e => {
+    document.getElementById('volVal').textContent = parseFloat(e.target.value).toFixed(1);
+  };
+
+  function setStatus(msg, cls) {
+    const s = document.getElementById('status');
+    s.textContent = msg;
+    s.className = 'status ' + (cls || '');
+  }
+
+  function setBars(on) {
+    const bars = document.getElementById('bars');
+    const idle = document.getElementById('vizIdle');
+    if (on) {
+      bars.classList.add('active');
+      idle.style.display = 'none';
+    } else {
+      bars.classList.remove('active');
+      idle.style.display = '';
+    }
+  }
+
+  function speakTag() {
+    if (!synth) {
+      setStatus('Your browser does not support speech synthesis.', 'error');
+      return;
+    }
+
+    const text = document.getElementById('tagText').value.trim();
+    if (!text) {
+      setStatus('Type your tag first.', 'error');
+      return;
+    }
+
+    if (isSpeaking) {
+      synth.cancel();
+      isSpeaking = false;
+      setBars(false);
+      setBtn('idle');
+      setStatus('Stopped.', '');
+      return;
+    }
+
+    const sel = document.getElementById('voiceSelect');
+    const selectedOpt = sel.options[sel.selectedIndex];
+    const voiceIdx = selectedOpt ? parseInt(selectedOpt.dataset.idx) : -1;
+    const speed = parseFloat(document.getElementById('speedRange').value);
+    const pitch = parseFloat(document.getElementById('pitchRange').value);
+    const volume = parseFloat(document.getElementById('volRange').value);
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = speed;
+    utter.pitch = pitch;
+    utter.volume = volume;
+    if (voiceIdx >= 0 && voices[voiceIdx]) utter.voice = voices[voiceIdx];
+
+    utter.onstart = () => {
+      isSpeaking = true;
+      setBars(true);
+      setBtn('speaking');
+      setStatus('Speaking...', 'active');
+    };
+
+    utter.onend = () => {
+      isSpeaking = false;
+      setBars(false);
+      setBtn('idle');
+      setStatus('Done. Hit play again to repeat.', 'done');
+    };
+
+    utter.onerror = (e) => {
+      isSpeaking = false;
+      setBars(false);
+      setBtn('idle');
+      setStatus('Error: ' + e.error, 'error');
+    };
+
+    synth.cancel();
+    setTimeout(() => synth.speak(utter), 100);
+  }
+
+  function setBtn(state) {
+    const btn = document.getElementById('playBtn');
+    btn.className = 'play-btn';
+    if (state === 'speaking') {
+      btn.classList.add('speaking');
+      btn.innerHTML = '<svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg> STOP';
+    } else {
+      btn.innerHTML = '<svg class="btn-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> SPEAK THE TAG';
+    }
+  }
+</script>
+</body>
+</html>
